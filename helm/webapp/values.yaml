@@ -48,6 +48,6 @@ loadGenerator:
       cpu: 200m
       memory: 128Mi
   config:
-    requestInterval: 1         # mp-ben, két kéréscsomag között
+    requestInterval: 10         # mp-ben, két kéréscsomag között
     computeDuration: 5         # mp-ben, egy számítás hossza
     concurrentRequests: 3      # párhuzamos kérések száma csomagonként
