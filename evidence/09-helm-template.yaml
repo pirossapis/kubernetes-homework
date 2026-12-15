@@ -1,1 +1,309 @@
-
+---
+# Source: gzbj1qhw/templates/load-generator-configmap.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: load-generator-config
+  namespace: gzbj1q
+data:
+  BACKEND_URL: "http://python-backend:8591"
+  REQUEST_INTERVAL: "1"
+  COMPUTE_DURATION: "5"
+  CONCURRENT_REQUESTS: "3"
+---
+# Source: gzbj1qhw/templates/nginx-configmap.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: nginx-config
+  namespace: gzbj1q
+data:
+  default.conf: |
+    
+  index.html: |
+    <!DOCTYPE html>
+    <html lang="hu">
+    <head>
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1">
+      <title>Kubernetes homework</title>
+    </head>
+    <body>
+    <main>
+      <h1>Kubernetes homework v2</h1>
+      <section>
+        <button type="button" data-url="/api/message">Üzenet lekérése</button>
+      </section>
+    
+      <section>
+        <button type="button" data-url="/api/info">Backend információ lekérése</button>
+      </section>
+    
+      <section>
+        <div class="row">
+          <label for="seconds">Időtartam (mp)</label>
+          <input id="seconds" type="number" min="0" max="15" step="1" value="5">
+          <button type="button" id="compute">Számítás indítása</button>
+        </div>
+      </section>
+    
+      <section>
+        <h2>Válasz</h2>
+        <p id="status" role="status" aria-live="polite">Még nem érkezett válasz.</p>
+        <pre id="output" aria-label="A backend válasza"></pre>
+      </section>
+    </main>
+    
+    <script>
+      const statusEl = document.getElementById("status");
+      const outputEl = document.getElementById("output");
+      const buttons = document.querySelectorAll("button");
+    
+      async function callApi(url) {
+        buttons.forEach(b => b.disabled = true);
+        statusEl.textContent = "Kérés folyamatban: " + url;
+        outputEl.textContent = "";
+        const started = performance.now();
+        try {
+          const resp = await fetch(url);
+          const text = await resp.text();
+          const elapsed = ((performance.now() - started) / 1000).toFixed(2);
+          statusEl.textContent = "GET " + url + " - HTTP " + resp.status + " (" + elapsed + " mp)";
+          try {
+            outputEl.textContent = JSON.stringify(JSON.parse(text), null, 2);
+          } catch (e) {
+            outputEl.textContent = text;
+          }
+        } catch (err) {
+          statusEl.textContent = "A kérés sikertelen: " + url;
+          outputEl.textContent = String(err);
+        } finally {
+          buttons.forEach(b => b.disabled = false);
+        }
+      }
+    
+      document.querySelectorAll("button[data-url]").forEach(btn => {
+        btn.addEventListener("click", () => callApi(btn.dataset.url));
+      });
+    
+      document.getElementById("compute").addEventListener("click", () => {
+        const value = document.getElementById("seconds").value || "5";
+        callApi("/api/compute?seconds=" + encodeURIComponent(value));
+      });
+    </script>
+    </body>
+    </html>
+---
+# Source: gzbj1qhw/templates/nginx-service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: nginx-frontend
+  namespace: gzbj1q
+  labels:
+    app: nginx-frontend
+spec:
+  type: NodePort
+  selector:
+    app: nginx-frontend
+  ports:
+    - name: http
+      port: 80
+      targetPort: 80
+      nodePort: 30244
+      protocol: TCP
+---
+# Source: gzbj1qhw/templates/python-service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: python-backend
+  namespace: gzbj1q
+  labels:
+    app: python-backend
+spec:
+  type: ClusterIP
+  selector:
+    app: python-backend
+  ports:
+    - name: http
+      port: 8591
+      targetPort: 5000
+      protocol: TCP
+---
+# Source: gzbj1qhw/templates/load-generator-deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: python-load-generator
+  namespace: gzbj1q
+  labels:
+    app: python-load-generator
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: python-load-generator
+  template:
+    metadata:
+      labels:
+        app: python-load-generator
+      annotations:
+        # A ConfigMap módosítása után a Pod újraindul, így az új környezeti változók érvénybe lépnek
+        checksum/config: 6c628e7257d5a9b9f5ddce5a17770b9de03eacbfcdd6da7ed866b40a5c2d2272
+    spec:
+      containers:
+        - name: load-generator
+          image: "pirossapis/python-homework:1.0"
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: APP_MODE
+              value: "load-generator"
+          envFrom:
+            - configMapRef:
+                name: load-generator-config
+          resources:
+            limits:
+              cpu: 200m
+              memory: 128Mi
+            requests:
+              cpu: 50m
+              memory: 64Mi
+---
+# Source: gzbj1qhw/templates/nginx-deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nginx-frontend
+  namespace: gzbj1q
+  labels:
+    app: nginx-frontend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: nginx-frontend
+  template:
+    metadata:
+      labels:
+        app: nginx-frontend
+      annotations:
+        # ConfigMap változásakor a Pod sablon is változik -> az Nginx automatikusan újraindul
+        checksum/config: f2f04698e85ffe0e442093ac164e28efc7fd036b9d5961e1c1f23f50a70c1249
+    spec:
+      containers:
+        - name: nginx
+          image: "nginx:1.27-alpine"
+          ports:
+            - containerPort: 80
+          volumeMounts:
+            - name: nginx-config
+              mountPath: /etc/nginx/conf.d/default.conf
+              subPath: default.conf
+              readOnly: true
+            - name: nginx-config
+              mountPath: /usr/share/nginx/html/index.html
+              subPath: index.html
+              readOnly: true
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 2
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          resources:
+            limits:
+              cpu: 250m
+              memory: 128Mi
+            requests:
+              cpu: 50m
+              memory: 64Mi
+      volumes:
+        - name: nginx-config
+          configMap:
+            name: nginx-config
+---
+# Source: gzbj1qhw/templates/python-deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: python-backend
+  namespace: gzbj1q
+  labels:
+    app: python-backend
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: python-backend
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  template:
+    metadata:
+      labels:
+        app: python-backend
+    spec:
+      containers:
+        - name: python-backend
+          image: "pirossapis/python-homework:1.0"
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 5000
+          env:
+            - name: APP_MODE
+              value: "server"
+            - name: PORT
+              value: "5000"
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 5000
+            initialDelaySeconds: 3
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 5000
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 6
+          resources:
+            limits:
+              cpu: 500m
+              memory: 256Mi
+            requests:
+              cpu: 100m
+              memory: 128Mi
+---
+# Source: gzbj1qhw/templates/python-hpa.yaml
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: python-hpa
+  namespace: gzbj1q
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: python-backend
+  minReplicas: 2
+  maxReplicas: 5
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 50
