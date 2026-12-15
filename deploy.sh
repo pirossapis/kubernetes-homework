@@ -19,6 +19,10 @@ if [ -f "$ROOT/nginx/index.html" ]; then
   cp "$ROOT/nginx/index.html" "$CHART/files/index.html"
 fi
 
+if [ -f "$ROOT/nginx.conf" ]; then
+  cp "$ROOT/nginx.conf" "$CHART/files/nginx.conf.tpl"
+fi
+
 # 2-3. Telepítés, ha a release még nem létezik; frissítés, ha már igen.
 if helm status "$RELEASE" --namespace "$NAMESPACE" >/dev/null 2>&1; then
   echo ">>> A(z) '$RELEASE' release már létezik a(z) '$NAMESPACE' namespace-ben: frissítés."
