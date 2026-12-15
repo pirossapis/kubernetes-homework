@@ -1,0 +1,53 @@
+# Python backend (és a terhelésgenerátor): MINDKETTŐ ugyanezt az image-et használja
+python:
+  image:
+    repository: pirossapis/python-homework
+    tag: "1.0"
+    pullPolicy: IfNotPresent
+  replicas: 2
+  containerPort: 5000          # az alkalmazás ezen a porton hallgat
+  service:
+    port: 8591                 # RandomPort-1 (ClusterIP Service portja)
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 256Mi
+
+hpa:
+  minReplicas: 2
+  maxReplicas: 5
+  targetCPUUtilizationPercentage: 50
+
+nginx:
+  image:
+    repository: nginx
+    tag: "1.27-alpine"
+  replicas: 1
+  service:
+    type: NodePort
+    port: 80
+    nodePort: 30244            # RandomPort-2
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 250m
+      memory: 128Mi
+
+loadGenerator:
+  replicas: 1
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 200m
+      memory: 128Mi
+  config:
+    requestInterval: 1         # mp-ben, két kéréscsomag között
+    computeDuration: 5         # mp-ben, egy számítás hossza
+    concurrentRequests: 3      # párhuzamos kérések száma csomagonként

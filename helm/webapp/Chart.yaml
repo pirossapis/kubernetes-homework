@@ -1,0 +1,6 @@
+apiVersion: v2
+name: gzbj1qhw
+description: Kétrétegű webalkalmazás (Nginx + Python) HPA-val és terhelésgenerátorral
+type: application
+version: 0.1.0
+appVersion: "1.0"
