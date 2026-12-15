@@ -1,0 +1,41 @@
+Tue Dec 15 18:41:51 UTC 2026
+NAME         REFERENCE                   TARGETS         MINPODS   MAXPODS   REPLICAS   AGE
+python-hpa   Deployment/python-backend   cpu: 365%/50%   2         5         5          3h37m
+NAME                                     CPU(cores)   MEMORY(bytes)   
+nginx-frontend-7fb4fb9bfc-54wgj          1m           5Mi             
+python-backend-8f597f899-h2qf8           426m         26Mi            
+python-backend-8f597f899-qlqw8           417m         26Mi            
+python-backend-8f597f899-qpllt           209m         26Mi            
+python-backend-8f597f899-vmzpn           372m         28Mi            
+python-backend-8f597f899-vvwlc           402m         26Mi            
+python-load-generator-7fccf87b87-knvj5   3m           25Mi            
+NAME     CPU(cores)   CPU%   MEMORY(bytes)   MEMORY%   
+master   556m         13%    2142Mi          27%       
+node-1   6158m        76%    4512Mi          28%       
+node-2   3245m        81%    3213Mi          41%       
+node-3   5593m        69%    4553Mi          28%       
+node-4   3643m        91%    2977Mi          37%       
+Name:                                                  python-hpa
+Namespace:                                             gzbj1q
+Labels:                                                <none>
+Annotations:                                           <none>
+CreationTimestamp:                                     Tue, 15 Dec 2026 15:04:40 +0000
+Reference:                                             Deployment/python-backend
+Metrics:                                               ( current / target )
+  resource cpu on pods  (as a percentage of request):  365% (365m) / 50%
+Min replicas:                                          2
+Max replicas:                                          5
+Deployment pods:                                       5 current / 5 desired
+Conditions:
+  Type            Status  Reason               Message
+  ----            ------  ------               -------
+  AbleToScale     True    ScaleDownStabilized  recent recommendations were higher than current one, applying the highest recent recommendation
+  ScalingActive   True    ValidMetricFound     the HPA was able to successfully calculate a replica count from cpu resource utilization (percentage of request)
+  ScalingLimited  True    TooManyReplicas      the desired replica count is more than the maximum replica count
+Events:
+  Type    Reason             Age                  From                       Message
+  ----    ------             ----                 ----                       -------
+  Normal  SuccessfulRescale  35m                  horizontal-pod-autoscaler  New size: 2; reason: All metrics below target
+  Normal  SuccessfulRescale  5m20s                horizontal-pod-autoscaler  New size: 3; reason: cpu resource utilization (percentage of request) above target
+  Normal  SuccessfulRescale  5m4s (x2 over 164m)  horizontal-pod-autoscaler  New size: 4; reason: cpu resource utilization (percentage of request) above target
+  Normal  SuccessfulRescale  93s (x2 over 164m)   horizontal-pod-autoscaler  New size: 5; reason: cpu resource utilization (percentage of request) above target

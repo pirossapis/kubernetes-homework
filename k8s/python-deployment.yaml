@@ -22,7 +22,7 @@ spec:
     spec:
       containers:
         - name: python-backend
-          image: pirossapis/python-homework:1.0
+          image: pirossapis/python-homework:2.0
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 5000

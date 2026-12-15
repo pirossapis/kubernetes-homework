@@ -1,0 +1,117 @@
+apiVersion: v1
+data:
+  default.conf: |
+    # Nginx server blokk - a Kubernetes ConfigMapból kerül a /etc/nginx/conf.d/default.conf helyére.
+    #
+    # Szándékosan NINCS upstream keepalive: így minden kérés új TCP kapcsolat a Service felé,
+    # és a kube-proxy különböző backend Podokra terelheti őket (/api/info -> eltérő hostname-ek).
+
+    server {
+        listen 80;
+        server_name _;
+
+        root /usr/share/nginx/html;
+        index index.html;
+
+        # Kezdőoldal
+        location = / {
+            try_files /index.html =404;
+        }
+
+        # API kérések -> Python backend (Kubernetes Service DNS név, nem Pod IP)
+        location /api/ {
+            proxy_pass http://python-backend:8591;
+            proxy_set_header Host              $host;
+            proxy_set_header X-Real-IP         $remote_addr;
+            proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
+            proxy_set_header X-Forwarded-Proto $scheme;
+            proxy_connect_timeout 5s;
+            proxy_read_timeout    60s;   # a /api/compute akár 15 mp-ig is tarthat
+        }
+
+        # Health check -> Python backend
+        location = /health {
+            proxy_pass http://python-backend:8591;
+            proxy_set_header Host $host;
+            proxy_connect_timeout 5s;
+            proxy_read_timeout    10s;
+        }
+    }
+  index.html: |
+    <!DOCTYPE html>
+    <html lang="hu">
+    <head>
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1">
+      <title>Kubernetes homework</title>
+    </head>
+    <body>
+    <main>
+      <h1>Kubernetes homework v2</h1>
+      <section>
+        <button type="button" data-url="/api/message">Üzenet lekérése</button>
+      </section>
+
+      <section>
+        <button type="button" data-url="/api/info">Backend információ lekérése</button>
+      </section>
+
+      <section>
+        <div class="row">
+          <label for="seconds">Időtartam (mp)</label>
+          <input id="seconds" type="number" min="0" max="15" step="1" value="5">
+          <button type="button" id="compute">Számítás indítása</button>
+        </div>
+      </section>
+
+      <section>
+        <h2>Válasz</h2>
+        <p id="status" role="status" aria-live="polite">Még nem érkezett válasz.</p>
+        <pre id="output" aria-label="A backend válasza"></pre>
+      </section>
+    </main>
+
+    <script>
+      const statusEl = document.getElementById("status");
+      const outputEl = document.getElementById("output");
+      const buttons = document.querySelectorAll("button");
+
+      async function callApi(url) {
+        buttons.forEach(b => b.disabled = true);
+        statusEl.textContent = "Kérés folyamatban: " + url;
+        outputEl.textContent = "";
+        const started = performance.now();
+        try {
+          const resp = await fetch(url);
+          const text = await resp.text();
+          const elapsed = ((performance.now() - started) / 1000).toFixed(2);
+          statusEl.textContent = "GET " + url + " - HTTP " + resp.status + " (" + elapsed + " mp)";
+          try {
+            outputEl.textContent = JSON.stringify(JSON.parse(text), null, 2);
+          } catch (e) {
+            outputEl.textContent = text;
+          }
+        } catch (err) {
+          statusEl.textContent = "A kérés sikertelen: " + url;
+          outputEl.textContent = String(err);
+        } finally {
+          buttons.forEach(b => b.disabled = false);
+        }
+      }
+
+      document.querySelectorAll("button[data-url]").forEach(btn => {
+        btn.addEventListener("click", () => callApi(btn.dataset.url));
+      });
+
+      document.getElementById("compute").addEventListener("click", () => {
+        const value = document.getElementById("seconds").value || "5";
+        callApi("/api/compute?seconds=" + encodeURIComponent(value));
+      });
+    </script>
+    </body>
+    </html>
+kind: ConfigMap
+metadata:
+  creationTimestamp: null
+  name: nginx-config
+  namespace: gzbj1q

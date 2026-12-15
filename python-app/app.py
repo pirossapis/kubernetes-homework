@@ -15,7 +15,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 
 APP_NAME = "Kubernetes homework"
-VERSION = "1.0"
+VERSION = "2.0"
 
 MAX_COMPUTE_SECONDS = 15.0      # a /api/compute felső időkorlátja
 DEFAULT_COMPUTE_SECONDS = 1.0   # ha nincs ?seconds paraméter
@@ -43,7 +43,7 @@ def create_app():
 
     @app.get("/api/message")
     def message():
-        return jsonify(message="Hello from Python!", application=APP_NAME)
+        return jsonify(message="Hello from Python v2!", application=APP_NAME)
 
     @app.get("/api/info")
     def info():

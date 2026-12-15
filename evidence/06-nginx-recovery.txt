@@ -1,0 +1,8 @@
+Tue Dec 15 19:03:13 UTC 2026
+NAME                           READY   STATUS    RESTARTS   AGE
+nginx-frontend-844cb6d-cljxm   1/1     Running   0          85s
+== törlés: nginx-frontend-844cb6d-cljxm
+pod "nginx-frontend-844cb6d-cljxm" deleted
+000 000 000 000 000 000 000 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 
+NAME                           READY   STATUS    RESTARTS   AGE
+nginx-frontend-844cb6d-xsftv   1/1     Running   0          27s

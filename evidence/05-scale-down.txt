@@ -1,0 +1,7 @@
+Tue Dec 15 18:51:20 UTC 2026
+NAME         REFERENCE                   TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+python-hpa   Deployment/python-backend   cpu: 1%/50%   2         5         2          3h46m
+NAME                              READY   STATUS    RESTARTS   AGE
+nginx-frontend-7fb4fb9bfc-54wgj   1/1     Running   0          3h46m
+python-backend-8f597f899-h2qf8    1/1     Running   0          174m
+python-backend-8f597f899-vmzpn    1/1     Running   0          11m

@@ -1,0 +1,27 @@
+== előtte
+Tue Dec 15 19:02:38 UTC 2026
+NAME                             READY   STATUS    RESTARTS   AGE
+python-backend-8f597f899-gvqs2   1/1     Running   0          5m7s
+python-backend-8f597f899-h2qf8   1/1     Running   0          3h5m
+python-backend-8f597f899-vmzpn   1/1     Running   0          22m
+NAME         REFERENCE                   TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+python-hpa   Deployment/python-backend   cpu: 6%/50%   2         5         3          3h57m
+== törlés: python-backend-8f597f899-gvqs2
+pod "python-backend-8f597f899-gvqs2" deleted
+== HTTP státuszok az Nginxen keresztül (15 mp)
+200 502 200 200 200 200 200 200 200 200 200 200 200 200 200 
+== utána
+NAME                             READY   STATUS    RESTARTS   AGE
+python-backend-8f597f899-h2qf8   1/1     Running   0          3h5m
+python-backend-8f597f899-t8gxp   1/1     Running   0          15s
+python-backend-8f597f899-vmzpn   1/1     Running   0          22m
+NAME         REFERENCE                   TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+python-hpa   Deployment/python-backend   cpu: 1%/50%   2         5         3          3h58m
+62s         Normal    Killing             pod/nginx-frontend-7fb4fb9bfc-bt6kd           Stopping container nginx
+62s         Normal    ScalingReplicaSet   deployment/nginx-frontend                     Scaled down replica set nginx-frontend-7fb4fb9bfc to 0 from 1
+60s         Warning   Unhealthy           pod/nginx-frontend-7fb4fb9bfc-bt6kd           Readiness probe failed: Get "http://10.244.2.240:80/": dial tcp 10.244.2.240:80: connect: connection refused
+16s         Normal    Killing             pod/python-backend-8f597f899-gvqs2            Stopping container python-backend
+16s         Normal    SuccessfulCreate    replicaset/python-backend-8f597f899           Created pod: python-backend-8f597f899-t8gxp
+13s         Normal    Pulled              pod/python-backend-8f597f899-t8gxp            Container image "pirossapis/python-homework:1.0" already present on machine
+12s         Normal    Created             pod/python-backend-8f597f899-t8gxp            Created container: python-backend
+12s         Normal    Started             pod/python-backend-8f597f899-t8gxp            Started container python-backend

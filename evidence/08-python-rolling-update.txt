@@ -1,0 +1,68 @@
+Tue Dec 15 19:08:14 UTC 2026
+NAME                        DESIRED   CURRENT   READY   AGE
+python-backend-6d7cd656dc   0         0         0       4h3m
+python-backend-8f597f899    2         2         2       3h11m
+deployment.apps/python-backend configured
+deployment.apps/python-load-generator configured
+{"message":"Hello from Python!","application"
+Waiting for deployment "python-backend" rollout to finish: 0 out of 2 new replicas have been updated...
+Waiting for deployment "python-backend" rollout to finish: 1 out of 2 new replicas have been updated...
+{"message":"Hello from Python!","application"
+{"message":"Hello from Python!","application"
+{"message":"Hello from Python!","application"
+{"message":"Hello from Python!","application"
+{"message":"Hello from Python!","application"
+{"message":"Hello from Python!","application"
+{"message":"Hello from Python!","application"
+{"message":"Hello from Python!","application"
+{"message":"Hello from Python!","application"
+{"message":"Hello from Python!","application"
+{"message":"Hello from Python!","application"
+{"message":"Hello from Python!","application"
+{"message":"Hello from Python!","application"
+{"message":"Hello from Python!","application"
+{"message":"Hello from Python!","application"
+Waiting for deployment "python-backend" rollout to finish: 1 out of 2 new replicas have been updated...
+{"message":"Hello from Python!","application"
+Waiting for deployment "python-backend" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "python-backend" rollout to finish: 1 old replicas are pending termination...
+{"message":"Hello from Python v2!","applicati
+{"message":"Hello from Python!","application"
+{"message":"Hello from Python!","application"
+{"message":"Hello from Python v2!","applicati
+{"message":"Hello from Python!","application"
+{"message":"Hello from Python!","application"
+{"message":"Hello from Python!","application"
+{"message":"Hello from Python v2!","applicati
+{"message":"Hello from Python v2!","applicati
+{"message":"Hello from Python v2!","applicati
+Waiting for deployment "python-backend" rollout to finish: 1 old replicas are pending termination...
+deployment "python-backend" successfully rolled out
+{"message":"Hello from Python v2!","applicati
+{"message":"Hello from Python v2!","applicati
+{"message":"Hello from Python v2!","applicati
+{"message":"Hello from Python v2!","applicati
+{"message":"Hello from Python v2!","applicati
+{"message":"Hello from Python v2!","applicati
+{"message":"Hello from Python v2!","applicati
+{"message":"Hello from Python v2!","applicati
+{"message":"Hello from Python v2!","applicati
+{"message":"Hello from Python v2!","applicati
+{"message":"Hello from Python v2!","applicati
+{"message":"Hello from Python v2!","applicati
+{"message":"Hello from Python v2!","applicati
+NAME                        DESIRED   CURRENT   READY   AGE
+python-backend-6d7cd656dc   0         0         0       4h4m
+python-backend-79655c64b8   2         2         2       42s
+python-backend-8f597f899    0         0         0       3h12m
+deployment.apps/python-backend 
+REVISION  CHANGE-CAUSE
+1         <none>
+2         <none>
+3         <none>
+
+NAME                                     READY   STATUS    RESTARTS   AGE
+nginx-frontend-fdc4869b7-j9cx2           1/1     Running   0          4m50s
+python-backend-79655c64b8-86xzq          1/1     Running   0          42s
+python-backend-79655c64b8-vwzrp          1/1     Running   0          26s
+python-load-generator-77b6d6d48b-nsv9k   1/1     Running   0          42s
