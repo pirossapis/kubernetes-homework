@@ -1,0 +1,15 @@
+>>> A(z) 'webapp' release még nem létezik: telepítés.
+Release "webapp" does not exist. Installing it now.
+NAME: webapp
+LAST DEPLOYED: Tue Dec 15 19:54:07 2026
+NAMESPACE: gzbj1q
+STATUS: deployed
+REVISION: 1
+TEST SUITE: None
+
+NAME: webapp
+LAST DEPLOYED: Tue Dec 15 19:54:07 2026
+NAMESPACE: gzbj1q
+STATUS: deployed
+REVISION: 1
+TEST SUITE: None
