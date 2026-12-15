@@ -5,9 +5,9 @@ python:
     tag: "1.0"
     pullPolicy: IfNotPresent
   replicas: 2
-  containerPort: 5000          # az alkalmazás ezen a porton hallgat
+  containerPort: 5000
   service:
-    port: 8591                 # RandomPort-1 (ClusterIP Service portja)
+    port: 8591
   resources:
     requests:
       cpu: 100m
@@ -29,7 +29,7 @@ nginx:
   service:
     type: NodePort
     port: 80
-    nodePort: 30244            # RandomPort-2
+    nodePort: 30244
   resources:
     requests:
       cpu: 50m
