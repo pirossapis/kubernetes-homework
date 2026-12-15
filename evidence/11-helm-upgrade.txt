@@ -1,0 +1,28 @@
+Tue Dec 15 20:36:28 UTC 2026
+== előtte
+REQUEST_INTERVAL=1
+NAME                                     READY   STATUS    RESTARTS   AGE
+python-load-generator-64654c8b4b-fshqn   1/1     Running   0          6m45s
+REVISION	UPDATED                 	STATUS  	CHART         	APP VERSION	DESCRIPTION                              
+1       	Tue Dec 15 19:54:07 2026	deployed	gzbj1qhw-0.1.0	1.0        	Install complete                         
+2       	Tue Dec 15 20:29:41 2026	failed  	gzbj1qhw-0.1.0	1.0        	Upgrade "webapp" failed: context canceled
+51:    requestInterval: 10         # mp-ben, két kéréscsomag között
+== ./deploy.sh
+>>> A(z) 'webapp' release már létezik a(z) 'gzbj1q' namespace-ben: frissítés.
+== utána
+REVISION	UPDATED                 	STATUS  	CHART         	APP VERSION	DESCRIPTION                                       
+1       	Tue Dec 15 19:54:07 2026	deployed	gzbj1qhw-0.1.0	1.0        	Install complete                                  
+2       	Tue Dec 15 20:29:41 2026	failed  	gzbj1qhw-0.1.0	1.0        	Upgrade "webapp" failed: context canceled         
+3       	Tue Dec 15 20:36:29 2026	failed  	gzbj1qhw-0.1.0	1.0        	Upgrade "webapp" failed: context deadline exceeded
+  config:
+    computeDuration: 5
+    concurrentRequests: 3
+    requestInterval: 10
+  replicas: 1
+  resources:
+REQUEST_INTERVAL=10
+NAME                                     READY   STATUS    RESTARTS   AGE
+python-load-generator-7b5c465b87-4h5kf   1/1     Running   0          3m1s
+2026-12-15 20:36:35,770 INFO Starting load-generator mode: BACKEND_URL=http://python-backend:8591 REQUEST_INTERVAL=10.0 COMPUTE_DURATION=5.0 CONCURRENT_REQUESTS=3
+2026-12-15 20:36:43,655 INFO request #3 OK    status=200 backend=python-backend-97b6fbb84-d7kgj execution_time=5.0 result=30453 round_trip=5.04s
+2026-12-15 20:36:43,687 INFO request #2 OK    status=200 backend=python-backend-97b6fbb84-mfwtk execution_time=5.04 result=67189 round_trip=5.08s
