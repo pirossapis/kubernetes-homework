@@ -1,1 +1,15 @@
 >>> A(z) 'webapp' release már létezik a(z) 'gzbj1q' namespace-ben: frissítés.
+Release "webapp" has been upgraded. Happy Helming!
+NAME: webapp
+LAST DEPLOYED: Tue Dec 15 22:10:48 2026
+NAMESPACE: gzbj1q
+STATUS: deployed
+REVISION: 8
+TEST SUITE: None
+
+NAME: webapp
+LAST DEPLOYED: Tue Dec 15 22:10:48 2026
+NAMESPACE: gzbj1q
+STATUS: deployed
+REVISION: 8
+TEST SUITE: None

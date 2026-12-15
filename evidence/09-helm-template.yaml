@@ -7,7 +7,7 @@ metadata:
   namespace: gzbj1q
 data:
   BACKEND_URL: "http://python-backend:8591"
-  REQUEST_INTERVAL: "1"
+  REQUEST_INTERVAL: "10"
   COMPUTE_DURATION: "5"
   CONCURRENT_REQUESTS: "3"
 ---
@@ -19,6 +19,40 @@ metadata:
   namespace: gzbj1q
 data:
   default.conf: |
+    # Nginx server blokk. A ConfigMap-et a Helm tpl függvénye rendereli,
+    # így a backend Service portja a values.yaml-ból jön.
+    #
+    # Szándékosan NINCS upstream keepalive: minden kérés új TCP kapcsolat a Service felé,
+    # így a kube-proxy különböző backend Podokra terelheti a kéréseket.
+    
+    server {
+        listen 80;
+        server_name _;
+    
+        root /usr/share/nginx/html;
+        index index.html;
+    
+        location = / {
+            try_files /index.html =404;
+        }
+    
+        location /api/ {
+            proxy_pass http://python-backend:8591;
+            proxy_set_header Host              $host;
+            proxy_set_header X-Real-IP         $remote_addr;
+            proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
+            proxy_set_header X-Forwarded-Proto $scheme;
+            proxy_connect_timeout 5s;
+            proxy_read_timeout    60s;
+        }
+    
+        location = /health {
+            proxy_pass http://python-backend:8591;
+            proxy_set_header Host $host;
+            proxy_connect_timeout 5s;
+            proxy_read_timeout    10s;
+        }
+    }
     
   index.html: |
     <!DOCTYPE html>
@@ -150,7 +184,7 @@ spec:
         app: python-load-generator
       annotations:
         # A ConfigMap módosítása után a Pod újraindul, így az új környezeti változók érvénybe lépnek
-        checksum/config: 6c628e7257d5a9b9f5ddce5a17770b9de03eacbfcdd6da7ed866b40a5c2d2272
+        checksum/config: a45f3b1cc8581c26aecd8b395b6f7f5872eb54ad45cc7295bd1cd421e308173f
     spec:
       containers:
         - name: load-generator
@@ -189,7 +223,7 @@ spec:
         app: nginx-frontend
       annotations:
         # ConfigMap változásakor a Pod sablon is változik -> az Nginx automatikusan újraindul
-        checksum/config: f2f04698e85ffe0e442093ac164e28efc7fd036b9d5961e1c1f23f50a70c1249
+        checksum/config: 89ecd81c321404d01bc994b2bf465b5bbc6671ad0ec773bdbf54a031836afbcb
     spec:
       containers:
         - name: nginx

@@ -1,35 +1,37 @@
-NAME  	NAMESPACE	REVISION	UPDATED                               	STATUS	CHART         	APP VERSION
-webapp	gzbj1q   	2       	2026-12-15 20:29:41.54069674 +0000 UTC	failed	gzbj1qhw-0.1.0	1.0        
+NAME  	NAMESPACE	REVISION	UPDATED                                	STATUS  	CHART         	APP VERSION
+webapp	gzbj1q   	8       	2026-12-15 22:10:48.078782875 +0000 UTC	deployed	gzbj1qhw-0.1.0	1.0        
 NAME: webapp
-LAST DEPLOYED: Tue Dec 15 20:29:41 2026
+LAST DEPLOYED: Tue Dec 15 22:10:48 2026
 NAMESPACE: gzbj1q
-STATUS: failed
-REVISION: 2
+STATUS: deployed
+REVISION: 8
 TEST SUITE: None
 USER-SUPPLIED VALUES:
 null
-NAME                                         READY   STATUS    RESTARTS      AGE
-pod/nginx-frontend-97b645dcd-w9s2x           0/1     Running   2 (32s ago)   103s
-pod/python-backend-97b6fbb84-5cw68           1/1     Running   0             72s
-pod/python-backend-97b6fbb84-d7kgj           1/1     Running   0             72s
-pod/python-backend-97b6fbb84-mfwtk           1/1     Running   0             102s
-pod/python-backend-97b6fbb84-vpgfh           1/1     Running   0             103s
-pod/python-backend-97b6fbb84-zvx7l           1/1     Running   0             57s
-pod/python-load-generator-64654c8b4b-fshqn   1/1     Running   0             103s
+NAME                                         READY   STATUS    RESTARTS   AGE
+pod/nginx-frontend-54dbcb7cc9-k7bpv          1/1     Running   0          19s
+pod/python-backend-97b6fbb84-5b7cf           1/1     Running   0          7s
+pod/python-backend-97b6fbb84-d7kgj           1/1     Running   0          100m
+pod/python-backend-97b6fbb84-hc4xj           1/1     Running   0          7s
+pod/python-backend-97b6fbb84-m4xf7           1/1     Running   0          94m
+pod/python-load-generator-7b5c465b87-4h5kf   1/1     Running   0          94m
 
 NAME                     TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)        AGE
-service/nginx-frontend   NodePort    10.103.231.5   <none>        80:30244/TCP   104s
-service/python-backend   ClusterIP   10.108.34.46   <none>        8591/TCP       104s
+service/nginx-frontend   NodePort    10.103.231.5   <none>        80:30244/TCP   101m
+service/python-backend   ClusterIP   10.108.34.46   <none>        8591/TCP       101m
 
 NAME                                    READY   UP-TO-DATE   AVAILABLE   AGE
-deployment.apps/nginx-frontend          0/1     1            0           104s
-deployment.apps/python-backend          5/5     5            5           103s
-deployment.apps/python-load-generator   1/1     1            1           104s
+deployment.apps/nginx-frontend          1/1     1            1           101m
+deployment.apps/python-backend          4/4     4            4           101m
+deployment.apps/python-load-generator   1/1     1            1           101m
 
 NAME                                               DESIRED   CURRENT   READY   AGE
-replicaset.apps/nginx-frontend-97b645dcd           1         1         0       103s
-replicaset.apps/python-backend-97b6fbb84           5         5         5       103s
-replicaset.apps/python-load-generator-64654c8b4b   1         1         1       104s
+replicaset.apps/nginx-frontend-54dbcb7cc9          1         1         1       20s
+replicaset.apps/nginx-frontend-5dcb5d45cd          0         0         0       7m49s
+replicaset.apps/nginx-frontend-97b645dcd           0         0         0       101m
+replicaset.apps/python-backend-97b6fbb84           4         4         4       101m
+replicaset.apps/python-load-generator-64654c8b4b   0         0         0       101m
+replicaset.apps/python-load-generator-7b5c465b87   1         1         1       94m
 
 NAME                                             REFERENCE                   TARGETS         MINPODS   MAXPODS   REPLICAS   AGE
-horizontalpodautoscaler.autoscaling/python-hpa   Deployment/python-backend   cpu: 203%/50%   2         5         5          103s
+horizontalpodautoscaler.autoscaling/python-hpa   Deployment/python-backend   cpu: 148%/50%   2         5         2          101m

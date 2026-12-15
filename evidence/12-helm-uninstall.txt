@@ -1,0 +1,42 @@
+Tue Dec 15 22:13:27 UTC 2026
+== uninstall előtt
+NAME                                         READY   STATUS    RESTARTS   AGE
+pod/nginx-frontend-54dbcb7cc9-k7bpv          1/1     Running   0          2m38s
+pod/python-backend-97b6fbb84-d7kgj           1/1     Running   0          103m
+pod/python-backend-97b6fbb84-gjg7b           1/1     Running   0          56s
+pod/python-backend-97b6fbb84-jmr9p           1/1     Running   0          71s
+pod/python-backend-97b6fbb84-m4xf7           1/1     Running   0          96m
+pod/python-backend-97b6fbb84-qk8jt           1/1     Running   0          71s
+pod/python-load-generator-7b5c465b87-4h5kf   1/1     Running   0          96m
+
+NAME                     TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)        AGE
+service/nginx-frontend   NodePort    10.103.231.5   <none>        80:30244/TCP   103m
+service/python-backend   ClusterIP   10.108.34.46   <none>        8591/TCP       103m
+
+NAME                                    READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/nginx-frontend          1/1     1            1           103m
+deployment.apps/python-backend          5/5     5            5           103m
+deployment.apps/python-load-generator   1/1     1            1           103m
+
+NAME                                               DESIRED   CURRENT   READY   AGE
+replicaset.apps/nginx-frontend-54dbcb7cc9          1         1         1       2m39s
+replicaset.apps/nginx-frontend-5dcb5d45cd          0         0         0       10m
+replicaset.apps/nginx-frontend-97b645dcd           0         0         0       103m
+replicaset.apps/python-backend-97b6fbb84           5         5         5       103m
+replicaset.apps/python-load-generator-64654c8b4b   0         0         0       103m
+replicaset.apps/python-load-generator-7b5c465b87   1         1         1       96m
+
+NAME                                             REFERENCE                   TARGETS        MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/python-hpa   Deployment/python-backend   cpu: 64%/50%   2         5         5          103m
+
+NAME                              DATA   AGE
+configmap/kube-root-ca.crt        1      139m
+configmap/load-generator-config   4      103m
+configmap/nginx-config            2      103m
+release "webapp" uninstalled
+== uninstall után
+NAME                         DATA   AGE
+configmap/kube-root-ca.crt   1      139m
+NAME     STATUS   AGE
+gzbj1q   Active   139m
+NAME	NAMESPACE	REVISION	UPDATED	STATUS	CHART	APP VERSION
