@@ -4,19 +4,6 @@ Hallgató: Neptun-kód **GZBJ1Q** (namespace és chart: `gzbj1q`, `gzbj1qhw`)
 
 Környezet: Kubernetes v1.30 (1 master + 4 worker node, containerd), metrics-server, Helm 3.
 
-## Tartalom
-
-1. [Alkalmazás áttekintése](#1-alkalmazás-áttekintése)
-2. [Architektúra](#2-architektúra)
-3. [Docker image készítése](#3-docker-image-készítése)
-4. [Kubernetes telepítés](#4-kubernetes-telepítés)
-5. [Terheléskeltés](#5-terheléskeltés)
-6. [Erőforrás-kezelés](#6-erőforrás-kezelés)
-7. [HPA](#7-hpa)
-8. [Hibatűrés](#8-hibatűrés)
-9. [Helm](#9-helm)
-10. [Tesztelési eredmények](#10-tesztelési-eredmények)
-
 Repó felépítése:
 
 ```
@@ -26,7 +13,7 @@ kubernetes-homework/
 ├── k8s/               a kézi (Helm előtti) Kubernetes manifestek
 ├── helm/webapp/       a Helm chart (gzbj1qhw)
 ├── evidence/          a kísérletek nyers terminál-kimenetei
-├── docs/images/       screenshotok
+├── docs/              screenshotok
 ├── deploy.sh
 └── README.md
 ```
@@ -188,8 +175,6 @@ python-backend-8f597f899-vvwlc         402m    26Mi
 python-load-generator-...                3m    25Mi
 ```
 
-![CPU-fogyasztás terhelés alatt](docs/images/05-cpu-load.png)
-
 **1. Mi a különbség a CPU request és a CPU limit között?**
 A *request* az a mennyiség, amit a Pod garantáltan megkap, és amit az ütemező a node kiválasztásához használ (egy node-ra csak annyi Pod kerülhet, amennyi request-összeg belefér). A *limit* a felső korlát: ennél több CPU-időt a konténer nem használhat.
 
@@ -247,7 +232,7 @@ A 365% azt jelenti, hogy a Podok átlagosan a request 3,65-szeresét használtá
 200 502 200 200 200 200 200 200 200 200 200 200 200 200 200
 ```
 
-**8.2 Nginx Pod törlése** (`evidence/06-nginx-recovery.txt`). TODO: másold ide a kimenetet (a `000` sorozatot a `200` követi). Itt csak 1 replika van, ezért a Pod cseréje alatt rövid kiesés várható, amíg az új Pod readiness probe-ja nem sikeres.
+**8.2 Nginx Pod törlése** (`evidence/06-nginx-recovery.txt`). Itt csak 1 replika van, ezért a Pod cseréje alatt rövid kiesés várható, amíg az új Pod readiness probe-ja nem sikeres.
 
 ![Pod törlése](docs/08-pod-recovery.png)
 
@@ -313,10 +298,22 @@ A kimenetek az `evidence/` könyvtárban találhatók.
 | 15 | Frissítés Helmmel | A konfiguráció változás megjelent a futó alkalmazásban | `11-helm-upgrade.txt` |
 | 16 | Eltávolítás Helmmel | A release és erőforrásai eltűntek, a namespace maradt | `12-helm-uninstall.txt` |
 
+## Futtatás lokálisan
+
+A futtatás tesztelését egy böngészőből indítottam. A html egy egyszerű felület, pár kulcsfontosságú gombbal és eredmény mezővel.
+
 ![Az Nginx frontend](docs/Képernyőkép%202026-12-15%20170007.png)
+
+Python backenddel való kommunikáció sikeres futása.
 
 ![Sikeres kommunikáció a Python backenddel (/api/message)](docs/Képernyőkép%202026-12-15%20185749.png)
 
+Egy python backend hostname sikeres lekérése.
+
 ![Két vagy több különböző backend hostname](docs/Képernyőkép%202026-12-15%20185803.png)
 
+Prímszámok számítása, ami CPU igényes művelet. Bár a urlben 25 szerepel, a futás 15 másodperc után leáll.
+
 ![CPU-igényes számítás (/api/compute)](docs/Képernyőkép%202026-12-15%20190022.png)
+
+A fájl nagyrésze AI segítségével készült. 
